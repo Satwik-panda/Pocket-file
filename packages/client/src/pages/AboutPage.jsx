@@ -6,7 +6,7 @@ import SectionHeadline, { headlineVariants } from '../components/SectionHeadline
 
 const missionPoints = [
   { icon: <Target />, title: "A Simple Idea", description: "In a world of complex tools with hidden fees and frustrating limits, we wanted to create something different. PocketFile was born from a single mission: to make file compression easy, free, and completely private for everyone." },
-  { icon: <Lock />, title: "Your Privacy is Paramount", description: "We are committed to respecting your data. Your files are processed in memory and are permanently deleted from our servers within one hour. We don't track you, we don't sell your data, and we don't have a premium version. Ever." },
+  { icon: <Lock />, title: "Your Privacy is Paramount", description: "We are committed to respecting your data. Your files are processed in memory and are permanently deleted from our servers within a second. We don't track you, we don't sell your data, and we don't have a premium version. Ever." },
   { icon: <Zap />, title: "Built for Power & Speed", description: "Using a powerful combination of server-side tools like FFmpeg, Ghostscript, and Sharp, we can handle any file you throw at us, from large videos to multi-page PDFs, with incredible efficiency." },
   { icon: <Heart />, title: "A Passion Project", description: "This project is a testament to the power of open-source software and a love for building tools that genuinely help people. Thank you for being a part of our journey. Your support and feedback are invaluable." },
 ];

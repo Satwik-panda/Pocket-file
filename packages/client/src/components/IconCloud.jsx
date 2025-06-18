@@ -1,4 +1,4 @@
-
+// File: src/components/IconCloud.jsx
 import React from 'react';
 import { motion } from 'framer-motion';
 import { 
@@ -20,32 +20,35 @@ const icons = [
 ];
 
 const iconVariants = {
-  float: (i) => ({
-    y: [ '0rem', '-1rem', '0rem', '1rem', '0rem' ],
-    x: [ '0rem', '0.5rem', '0rem', '-0.5rem', '0rem' ],
+  float: (custom) => ({
+    y: [ '0rem', '-0.75rem', '0rem', '0.75rem', '0rem' ],
+    x: [ '0rem', '0.3rem', '0rem', '-0.3rem', '0rem' ],
+    opacity: [0.7, 0.9, 0.7, 0.5, 0.7],
     transition: {
-      delay: i.delay,
-      duration: i.duration,
+      delay: custom.delay,
+      duration: custom.duration,
       repeat: Infinity,
       ease: "easeInOut",
     },
   }),
+  // Using "float" as both initial and animate target for continuous loop from start
 };
 
 export default function IconCloud() {
   return (
-    <div className="absolute inset-0 w-full h-full -z-10 opacity-10 dark:opacity-20">
+    <div className="absolute inset-0 w-full h-full -z-10 pointer-events-none">
       {icons.map((item, index) => {
         const IconComponent = item.icon;
         return (
           <motion.div
-            key={index}
-            className={`absolute ${item.position}`}
+            key={`icon-cloud-item-${index}`}
+            className={`absolute ${item.position} text-muted-foreground/40 dark:text-muted-foreground/30`}
             custom={{ delay: item.delay, duration: item.duration }}
             variants={iconVariants}
-            animate="float"
+            initial="float" // Start in the 'float' state which defines the animation
+            animate="float" // Keep it in the 'float' state to ensure loop
           >
-            <IconComponent className={item.size} />
+            <IconComponent className={`${item.size}`} />
           </motion.div>
         );
       })}

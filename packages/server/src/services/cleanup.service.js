@@ -1,15 +1,12 @@
-// File: packages/server/src/services/cleanup.service.js
 
 const fs = require('fs').promises;
 const path = require('path');
 const cron = require('node-cron');
 
 const uploadsDir = path.join(__dirname, '..', '..', 'uploads');
-// CHANGED: 1 minute in milliseconds (60 seconds * 1000 ms)
 const MAX_AGE_MS = 60 * 1000; 
 
 const cleanupOldFiles = async () => {
-  // CHANGED: Updated log message for clarity
   console.log('[Cleanup] Running scheduled job to delete files older than 1 minute...');
   
   try {
@@ -30,7 +27,6 @@ const cleanupOldFiles = async () => {
           deletedCount++;
         }
       } catch (err) {
-        // Silently ignore errors for individual files (e.g., file was deleted by another process)
       }
     }
 
@@ -48,9 +44,7 @@ const cleanupOldFiles = async () => {
 };
 
 const startCleanupJob = () => {
-  // CHANGED: Cron schedule to run every minute
   cron.schedule('* * * * *', cleanupOldFiles);
-  // CHANGED: Updated log message
   console.log('✅ Automated file cleanup job scheduled to run every minute.');
 };
 

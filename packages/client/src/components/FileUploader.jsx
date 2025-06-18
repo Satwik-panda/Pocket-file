@@ -1,4 +1,3 @@
-// src/components/FileUploader.js
 
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -7,11 +6,10 @@ import { useFileProcessing } from '../hooks/useFileProcessing';
 import { useNotification } from '../context/AppContext';
 import { getFileTypeInfo } from '../utils/fileDetails';
 import { formatBytes } from '../utils/formatBytes';
-import { CheckCircle, AlertTriangle, UploadCloud, X as CloseIcon, Loader2 } from 'lucide-react'; // Added Loader2
+import { CheckCircle, AlertTriangle, UploadCloud, X as CloseIcon, Loader2 } from 'lucide-react'; 
 
 const API_BASE_URL = import.meta.env.VITE_API_URL;
 
-// --- IdleView Component --- (Keep as is)
 const IdleView = ({ onFileSelect }) => {
     const [isDragging, setIsDragging] = useState(false);
     const handleDrop = (e) => { e.preventDefault(); e.stopPropagation(); setIsDragging(false); if (e.dataTransfer.files && e.dataTransfer.files[0]) onFileSelect(e.dataTransfer.files[0]); };
@@ -45,7 +43,6 @@ const IdleView = ({ onFileSelect }) => {
 };
 
 
-// --- Helper: IntegratedProgressBar ---
 const IntegratedProgressBar = ({ progress, statusText }) => {
     return (
         <motion.div
@@ -71,7 +68,6 @@ const IntegratedProgressBar = ({ progress, statusText }) => {
 };
 
 
-// --- DetailsView Component --- (MODIFIED SIGNIFICANTLY)
 const DetailsView = ({
     file,
     options,
@@ -79,10 +75,10 @@ const DetailsView = ({
     onCompress,
     onClear,
     error,
-    processingStatus, // new prop: 'idle', 'uploading', 'compressing'
-    uploadProgress,   // new prop
-    compressionProgress, // new prop
-    compressionStage // new prop
+    processingStatus, 
+    uploadProgress,  
+    compressionProgress,
+    compressionStage 
 }) => {
     const [previewUrl, setPreviewUrl] = useState(null);
     const isLoading = processingStatus === 'uploading' || processingStatus === 'compressing';
@@ -169,7 +165,7 @@ const DetailsView = ({
                 )}
             </AnimatePresence>
 
-            {error && !isLoading && ( // Only show error if not loading, to prevent clash with progress bar
+            {error && !isLoading && ( 
                 <motion.p
                     initial={{ opacity:0, y:5 }} animate={{ opacity:1, y:0 }}
                     className="text-red-500 text-sm mt-4 text-center flex items-center justify-center gap-2">
@@ -187,7 +183,7 @@ const DetailsView = ({
                 {actionText}
             </button>
 
-            {/* INTEGRATED PROGRESS BAR - Appears when isLoading is true */}
+            
             <AnimatePresence>
                 {isLoading && (
                     <IntegratedProgressBar
@@ -201,17 +197,15 @@ const DetailsView = ({
 };
 
 
-// --- ImageOptions, PdfOptions --- (Keep as they are, or ensure 'disabled' prop works)
-const ImageOptions = ({ options, setOptions, disabled }) => { /* ... same as before ... */ 
+const ImageOptions = ({ options, setOptions, disabled }) => {  
     const imageModes = [
         { mode: 'balanced', quality: 75, title: 'Balanced', description: 'Good quality, great compression.' },
         { mode: 'quality', quality: 90, title: 'High Quality', description: 'Visually lossless, light compression.' },
         { mode: 'compress', quality: 50, title: 'Max Compression', description: 'Smallest file size possible.' },
     ];
     return (
-        <div className="space-y-3"> {/* Reduced space-y */}
-            {/* <p className="text-sm font-medium text-muted-foreground">Image Optimization Mode</p> */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5"> {/* Reduced gap */}
+        <div className="space-y-3"> 
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5"> 
                 {imageModes.map(modeInfo => (
                     <button
                         key={modeInfo.mode}
@@ -230,9 +224,8 @@ const ImageOptions = ({ options, setOptions, disabled }) => { /* ... same as bef
     );
 };
 
-const PdfOptions = ({ options, setOptions, disabled }) => ( /* ... same as before ... */ 
+const PdfOptions = ({ options, setOptions, disabled }) => ( 
     <div className="space-y-2">
-        {/* <p className="text-sm font-medium text-muted-foreground">PDF Compression Preset</p> */}
         <div className="relative">
             <select
                 id="preset"
@@ -254,8 +247,7 @@ const PdfOptions = ({ options, setOptions, disabled }) => ( /* ... same as befor
 );
 
 
-// --- SuccessView Component --- (Keep as is, or your preferred version)
-const SuccessView = ({ result, onReset }) => { /* ... same as your preferred version ... */ 
+const SuccessView = ({ result, onReset }) => { 
     const wasCompressed = result && result.savedPercentage > 0;
     const [showConfetti, setShowConfetti] = useState(false);
     const successCardRef = useRef(null);
@@ -291,7 +283,7 @@ const SuccessView = ({ result, onReset }) => { /* ... same as your preferred ver
             {showConfetti && typeof window !== 'undefined' && (
                 <Confetti
                     recycle={false}
-                    numberOfPieces={wasCompressed ? 150 : 50} // Less if not compressed
+                    numberOfPieces={wasCompressed ? 150 : 50} 
                     gravity={0.1}
                     width={window.innerWidth}
                     height={window.innerHeight}
@@ -311,7 +303,7 @@ const SuccessView = ({ result, onReset }) => { /* ... same as your preferred ver
                     {wasCompressed ? (
                         <CheckCircle className="h-8 w-8 text-green-500" />
                     ) : (
-                        <AlertTriangle className="h-8 w-8 text-blue-500" /> // Or an info icon
+                        <AlertTriangle className="h-8 w-8 text-blue-500" /> 
                     )}
                 </div>
                 <h3 className="text-2xl font-semibold mt-5">{wasCompressed ? 'Compression Successful!' : 'File Optimized!'}</h3>
@@ -348,7 +340,6 @@ const SuccessView = ({ result, onReset }) => { /* ... same as your preferred ver
 };
 
 
-// --- Main FileUploader Component ---
 export default function FileUploader() {
     const [selectedFile, setSelectedFile] = useState(null);
     const [options, setOptions] = useState({});
@@ -363,7 +354,7 @@ export default function FileUploader() {
         reset: resetProcessing,
         finalizeSuccess
     } = useFileProcessing();
-    const { showNotification } = useNotification(); // Still used for download notification
+    const { showNotification } = useNotification(); 
     const downloadTriggeredRef = useRef(false);
 
     const handleFileSelect = (file) => {
@@ -379,7 +370,7 @@ export default function FileUploader() {
 
     const handleCompressClick = () => {
         if (selectedFile) {
-            processFile(selectedFile, options); // This will change the 'status'
+            processFile(selectedFile, options); 
         }
     };
 
@@ -413,7 +404,6 @@ export default function FileUploader() {
             return <IdleView key="idle" onFileSelect={handleFileSelect} />;
         }
 
-        // If processing (uploading or compressing) or if there's an error but still on details view context
         if (status === 'uploading' || status === 'compressing' || (status === 'idle' && selectedFile) || (status === 'error' && selectedFile)) {
             return <DetailsView
                 key="details-active"
@@ -423,7 +413,7 @@ export default function FileUploader() {
                 onCompress={handleCompressClick}
                 onClear={handleReset}
                 error={error}
-                processingStatus={status} // Pass current status
+                processingStatus={status} 
                 uploadProgress={uploadProgress}
                 compressionProgress={compressionProgress}
                 compressionStage={compressionStage}
@@ -434,13 +424,12 @@ export default function FileUploader() {
             return <SuccessView key="success" result={result} onReset={handleReset} />;
         }
         
-        // Fallback, though ideally covered by above states
         return <IdleView key="idle-fallback" onFileSelect={handleFileSelect} />;
 
     }, [selectedFile, status, uploadProgress, compressionStage, compressionProgress, result, error, options, handleFileSelect, handleCompressClick, handleReset]);
 
     return (
-        <div className="w-full max-w-2xl mx-auto p-4 sm:p-2"> {/* Reduced padding around uploader */}
+        <div className="w-full max-w-2xl mx-auto p-4 sm:p-2"> 
             <AnimatePresence mode="wait">
                 {currentView}
             </AnimatePresence>

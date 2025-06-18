@@ -1,4 +1,3 @@
-// File: packages/client/src/RootLayout.jsx
 
 import React from 'react';
 import { Outlet } from 'react-router-dom';
