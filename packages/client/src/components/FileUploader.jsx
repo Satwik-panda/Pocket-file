@@ -1,4 +1,3 @@
-
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Confetti from 'react-confetti';
@@ -6,7 +5,7 @@ import { useFileProcessing } from '../hooks/useFileProcessing';
 import { useNotification } from '../context/AppContext';
 import { getFileTypeInfo } from '../utils/fileDetails';
 import { formatBytes } from '../utils/formatBytes';
-import { CheckCircle, AlertTriangle, UploadCloud, X as CloseIcon, Loader2 } from 'lucide-react'; 
+import { CheckCircle, AlertTriangle, UploadCloud, X as CloseIcon, Loader2 } from 'lucide-react';
 
 const API_BASE_URL = import.meta.env.VITE_API_URL;
 
@@ -42,12 +41,11 @@ const IdleView = ({ onFileSelect }) => {
     );
 };
 
-
 const IntegratedProgressBar = ({ progress, statusText }) => {
     return (
         <motion.div
             initial={{ height: 0, opacity: 0, marginTop: 0 }}
-            animate={{ height: 'auto', opacity: 1, marginTop: '1.5rem' }} // mt-6
+            animate={{ height: 'auto', opacity: 1, marginTop: '1.5rem' }}
             exit={{ height: 0, opacity: 0, marginTop: 0 }}
             className="overflow-hidden w-full"
         >
@@ -67,7 +65,6 @@ const IntegratedProgressBar = ({ progress, statusText }) => {
     );
 };
 
-
 const DetailsView = ({
     file,
     options,
@@ -75,10 +72,10 @@ const DetailsView = ({
     onCompress,
     onClear,
     error,
-    processingStatus, 
-    uploadProgress,  
+    processingStatus,
+    uploadProgress,
     compressionProgress,
-    compressionStage 
+    compressionStage
 }) => {
     const [previewUrl, setPreviewUrl] = useState(null);
     const isLoading = processingStatus === 'uploading' || processingStatus === 'compressing';
@@ -93,7 +90,7 @@ const DetailsView = ({
     }, [file]);
 
     const fileDetails = useMemo(() => file ? getFileTypeInfo(file.type) : null, [file]);
-    
+
     let actionText = useMemo(() => {
         if (!fileDetails) return 'Process File';
         if (fileDetails.name === 'Image') return 'Optimize Image';
@@ -113,15 +110,34 @@ const DetailsView = ({
     } else if (processingStatus === 'compressing') {
         actionText = "Processing...";
         currentProgressForBar = compressionProgress;
-        const lowerStage = compressionStage?.toLowerCase() || "";
-        if (lowerStage.includes("preparing")) progressBarStatusText = "Preparing...";
-        else if (lowerStage.includes("optimizing image")) progressBarStatusText = "Optimizing image...";
-        else if (lowerStage.includes("compressing pdf")) progressBarStatusText = "Compressing PDF...";
-        else if (lowerStage.includes("processing media") || lowerStage.includes("ffmpeg")) progressBarStatusText = "Processing media...";
-        else if (lowerStage.includes("verifying") || lowerStage.includes("successful")) progressBarStatusText = "Finalizing...";
-        else progressBarStatusText = "Compressing";
-    }
+        const stage = compressionStage || "";
 
+        if (stage.startsWith('Initializing compression')) {
+            progressBarStatusText = "Initializing...";
+        } else if (stage.startsWith('Optimizing image')) {
+            progressBarStatusText = "Optimizing your image...";
+        } else if (stage.startsWith('Preparing PDF')) {
+            progressBarStatusText = "Preparing your PDF...";
+        } else if (stage.startsWith('Compressing PDF')) {
+            progressBarStatusText = "Compressing your PDF...";
+        } else if (stage.startsWith('Preparing media')) {
+            progressBarStatusText = "Preparing your media file...";
+        } else if (stage.startsWith('FFMPEG processing started') || stage.startsWith('Processing media at')) {
+            progressBarStatusText = "Processing your media...";
+        } else if (stage.startsWith('FFMPEG processing finished') || stage.startsWith('Verifying output')) {
+            progressBarStatusText = "Finalizing your media file...";
+        } else if (stage.startsWith('Creating ZIP archive')) {
+            progressBarStatusText = "Creating ZIP archive...";
+        } else if (stage.startsWith('Unknown or generic file type')) {
+            progressBarStatusText = "Archiving your file...";
+        } else if (stage.includes('Compression did not reduce size') || stage.includes('Compression successful!')) {
+            progressBarStatusText = "Finalizing...";
+        } else if (stage.startsWith('Receiving updates') || stage === "") {
+            progressBarStatusText = "Processing your file...";
+        } else {
+            progressBarStatusText = "Working on it...";
+        }
+    }
 
     return (
         <motion.div
@@ -129,7 +145,7 @@ const DetailsView = ({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="bg-card border border-border p-6 rounded-xl text-card-foreground shadow-xl relative" // rounded-xl for modern feel
+            className="bg-card border border-border p-6 rounded-xl text-card-foreground shadow-xl relative"
         >
             <button onClick={onClear} disabled={isLoading} className="absolute top-4 right-4 text-muted-foreground hover:text-foreground transition-colors p-1 rounded-full disabled:opacity-50 disabled:cursor-not-allowed">
                 <CloseIcon size={20} />
@@ -165,7 +181,7 @@ const DetailsView = ({
                 )}
             </AnimatePresence>
 
-            {error && !isLoading && ( 
+            {error && !isLoading && (
                 <motion.p
                     initial={{ opacity:0, y:5 }} animate={{ opacity:1, y:0 }}
                     className="text-red-500 text-sm mt-4 text-center flex items-center justify-center gap-2">
@@ -183,7 +199,6 @@ const DetailsView = ({
                 {actionText}
             </button>
 
-            
             <AnimatePresence>
                 {isLoading && (
                     <IntegratedProgressBar
@@ -196,16 +211,15 @@ const DetailsView = ({
     );
 };
 
-
-const ImageOptions = ({ options, setOptions, disabled }) => {  
+const ImageOptions = ({ options, setOptions, disabled }) => {
     const imageModes = [
         { mode: 'balanced', quality: 75, title: 'Balanced', description: 'Good quality, great compression.' },
         { mode: 'quality', quality: 90, title: 'High Quality', description: 'Visually lossless, light compression.' },
         { mode: 'compress', quality: 50, title: 'Max Compression', description: 'Smallest file size possible.' },
     ];
     return (
-        <div className="space-y-3"> 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5"> 
+        <div className="space-y-3">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                 {imageModes.map(modeInfo => (
                     <button
                         key={modeInfo.mode}
@@ -224,7 +238,7 @@ const ImageOptions = ({ options, setOptions, disabled }) => {
     );
 };
 
-const PdfOptions = ({ options, setOptions, disabled }) => ( 
+const PdfOptions = ({ options, setOptions, disabled }) => (
     <div className="space-y-2">
         <div className="relative">
             <select
@@ -232,7 +246,7 @@ const PdfOptions = ({ options, setOptions, disabled }) => (
                 value={options.preset || 'ebook'}
                 disabled={disabled}
                 onChange={(e) => setOptions({ ...options, preset: e.target.value })}
-                className={`appearance-none block w-full pl-3 pr-10 py-2.5 text-sm border-border bg-muted/50 dark:bg-muted/30 border rounded-md focus:outline-none focus:ring-1 focus:ring-offset-0 focus:ring-primary ${disabled ? 'opacity-50 cursor-not-allowed' : ''}`} // text-sm
+                className={`appearance-none block w-full pl-3 pr-10 py-2.5 text-sm border-border bg-muted/50 dark:bg-muted/30 border rounded-md focus:outline-none focus:ring-1 focus:ring-offset-0 focus:ring-primary ${disabled ? 'opacity-50 cursor-not-allowed' : ''}`}
             >
                 <option value="screen">Screen (Smallest)</option>
                 <option value="ebook">eBook (Balanced)</option>
@@ -246,8 +260,7 @@ const PdfOptions = ({ options, setOptions, disabled }) => (
     </div>
 );
 
-
-const SuccessView = ({ result, onReset }) => { 
+const SuccessView = ({ result, onReset }) => {
     const wasCompressed = result && result.savedPercentage > 0;
     const [showConfetti, setShowConfetti] = useState(false);
     const successCardRef = useRef(null);
@@ -272,18 +285,18 @@ const SuccessView = ({ result, onReset }) => {
     if (!result) return null;
 
     return (
-        <motion.div 
-            ref={successCardRef} 
-            key="success" 
-            initial={{opacity: 0, scale: 0.95}} 
-            animate={{opacity: 1, scale: 1}} 
+        <motion.div
+            ref={successCardRef}
+            key="success"
+            initial={{opacity: 0, scale: 0.95}}
+            animate={{opacity: 1, scale: 1}}
             exit={{opacity: 0, scale: 0.95}}
             className="bg-card border border-border p-8 rounded-xl text-card-foreground shadow-xl text-center relative overflow-hidden"
         >
             {showConfetti && typeof window !== 'undefined' && (
                 <Confetti
                     recycle={false}
-                    numberOfPieces={wasCompressed ? 150 : 50} 
+                    numberOfPieces={wasCompressed ? 150 : 50}
                     gravity={0.1}
                     width={window.innerWidth}
                     height={window.innerHeight}
@@ -303,10 +316,10 @@ const SuccessView = ({ result, onReset }) => {
                     {wasCompressed ? (
                         <CheckCircle className="h-8 w-8 text-green-500" />
                     ) : (
-                        <AlertTriangle className="h-8 w-8 text-blue-500" /> 
+                        <AlertTriangle className="h-8 w-8 text-blue-500" />
                     )}
                 </div>
-                <h3 className="text-2xl font-semibold mt-5">{wasCompressed ? 'Compression Successful!' : 'File Optimized!'}</h3>
+                <h3 className="text-2xl font-semibold mt-5">{wasCompressed ? 'Compression Successful!' : 'Already File Optimized!'}</h3>
                 <p className="text-muted-foreground mt-1.5 text-sm">
                     {`Your file "${result.downloadName}" has been processed and should be downloading.`}
                 </p>
@@ -339,7 +352,6 @@ const SuccessView = ({ result, onReset }) => {
     );
 };
 
-
 export default function FileUploader() {
     const [selectedFile, setSelectedFile] = useState(null);
     const [options, setOptions] = useState({});
@@ -354,7 +366,7 @@ export default function FileUploader() {
         reset: resetProcessing,
         finalizeSuccess
     } = useFileProcessing();
-    const { showNotification } = useNotification(); 
+    const { showNotification } = useNotification();
     const downloadTriggeredRef = useRef(false);
 
     const handleFileSelect = (file) => {
@@ -370,7 +382,7 @@ export default function FileUploader() {
 
     const handleCompressClick = () => {
         if (selectedFile) {
-            processFile(selectedFile, options); 
+            processFile(selectedFile, options);
         }
     };
 
@@ -386,7 +398,7 @@ export default function FileUploader() {
             downloadTriggeredRef.current = true;
             if (result.savedPercentage > 0) showNotification('Compression Complete! Download starting...');
             else showNotification('File is already optimized! Download starting...');
-            
+
             const downloadUrl = `${API_BASE_URL}/compress/download/${result.fileToken}`;
             const link = document.createElement('a');
             link.href = downloadUrl;
@@ -397,7 +409,6 @@ export default function FileUploader() {
             finalizeSuccess();
         }
     }, [status, result, showNotification, selectedFile, finalizeSuccess]);
-
 
     const currentView = useMemo(() => {
         if (!selectedFile) {
@@ -413,23 +424,23 @@ export default function FileUploader() {
                 onCompress={handleCompressClick}
                 onClear={handleReset}
                 error={error}
-                processingStatus={status} 
+                processingStatus={status}
                 uploadProgress={uploadProgress}
                 compressionProgress={compressionProgress}
                 compressionStage={compressionStage}
             />;
         }
-        
+
         if (status === 'success' && result) {
             return <SuccessView key="success" result={result} onReset={handleReset} />;
         }
-        
+
         return <IdleView key="idle-fallback" onFileSelect={handleFileSelect} />;
 
     }, [selectedFile, status, uploadProgress, compressionStage, compressionProgress, result, error, options, handleFileSelect, handleCompressClick, handleReset]);
 
     return (
-        <div className="w-full max-w-2xl mx-auto p-4 sm:p-2"> 
+        <div className="w-full max-w-2xl mx-auto p-4 sm:p-2">
             <AnimatePresence mode="wait">
                 {currentView}
             </AnimatePresence>

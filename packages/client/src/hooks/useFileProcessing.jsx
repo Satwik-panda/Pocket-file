@@ -1,14 +1,14 @@
 import { useState, useRef, useCallback } from 'react';
-import { startCompressionProcess } from '../services/api'; 
+import { startCompressionProcess } from '../services/api';
 
 const API_BASE_URL = import.meta.env.VITE_API_URL;
 
 export const useFileProcessing = () => {
-  const [status, setStatus] = useState('idle'); 
+  const [status, setStatus] = useState('idle');
   const [uploadProgress, setUploadProgress] = useState(0);
   const [compressionStage, setCompressionStage] = useState('');
   const [compressionProgress, setCompressionProgress] = useState(0);
-  const [result, setResult] = useState(null); 
+  const [result, setResult] = useState(null);
   const [error, setError] = useState(null);
   const eventSourceRef = useRef(null);
 
@@ -27,7 +27,6 @@ export const useFileProcessing = () => {
 
   const processFile = async (file, options = {}) => {
     if (!file) return;
-
     reset();
     setStatus('uploading');
 
@@ -48,21 +47,18 @@ export const useFileProcessing = () => {
       }
       
       setStatus('compressing');
-      setCompressionStage('Initializing compression...'); 
+      setCompressionStage('Initializing compression...');
 
       const es = new EventSource(`${API_BASE_URL}/compress/progress/${jobId}`);
       eventSourceRef.current = es;
 
-      es.onopen = () => {
-      
-      };
+      es.onopen = () => {};
 
       es.addEventListener('compression_stage', (event) => {
         try {
             const data = JSON.parse(event.data);
             setCompressionStage(data.message || '');
         } catch (e) {
-            console.error("Failed to parse compression_stage data:", event.data, e);
             setCompressionStage("Receiving updates...");
         }
       });
@@ -72,7 +68,6 @@ export const useFileProcessing = () => {
             const data = JSON.parse(event.data);
             setCompressionProgress(Number(data.value) || 0);
         } catch (e) {
-            console.error("Failed to parse compression_progress data:", event.data, e);
             setCompressionProgress(0);
         }
       });
@@ -85,7 +80,6 @@ export const useFileProcessing = () => {
             setResult(data); 
             setStatus('success_pending_download');
         } catch (e) {
-            console.error("Failed to parse compression_complete data:", event.data, e);
             setError("Received incomplete success data from server.");
             setStatus('error');
         }
@@ -98,30 +92,27 @@ export const useFileProcessing = () => {
             const data = JSON.parse(event.data);
             setError(data.error || "Compression failed. Please try again or use a different file.");
         } catch (e) {
-            console.error("Failed to parse compression_error data:", event.data, e);
             setError("An unknown compression error occurred.");
         }
         setStatus('error');
       });
 
-      es.onerror = (err_event) => { 
+      es.onerror = (err_event) => {
         if (eventSourceRef.current) {
             eventSourceRef.current.close();
             eventSourceRef.current = null;
         }
-      
         if (status !== 'success_pending_download' && status !== 'success' && status !== 'error') {
              setError("Connection to the server was lost during processing. Please try again.");
              setStatus('error');
         }
-        console.error('EventSource connection error or closed by server:', err_event);
       };
 
-    } catch (err) { 
+    } catch (err) {
       const errorMessage = typeof err === 'string' ? err : (err.message || "An unexpected error occurred before processing could start.");
       setError(errorMessage);
       setStatus('error');
-      if (eventSourceRef.current) { 
+      if (eventSourceRef.current) {
         eventSourceRef.current.close();
         eventSourceRef.current = null;
       }
@@ -130,10 +121,9 @@ export const useFileProcessing = () => {
 
   const finalizeSuccess = () => {
     if (status === 'success_pending_download') {
-      setStatus('success'); 
+      setStatus('success');
     }
   };
-
 
   return { 
     status, 
@@ -144,6 +134,6 @@ export const useFileProcessing = () => {
     error, 
     processFile, 
     reset,
-    finalizeSuccess 
+    finalizeSuccess
   };
 };

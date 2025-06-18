@@ -64,7 +64,7 @@ export default function Features() {
   return (
     <section className="w-full py-20">
       <div className="text-center mb-12">
-        <h2 className="text-3xl font-extrabold text-foreground sm:text-4xl">
+        <h2 className="text-3xl font-bold text-foreground sm:text-4xl">
           Why Choose CompressFile
           <motion.span
             className="ml-2 inline-block bg-gradient-to-r from-primary via-cyan-300 to-primary bg-[length:200%_auto] bg-clip-text text-transparent animate-shine"
